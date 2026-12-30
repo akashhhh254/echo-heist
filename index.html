@@ -1,0 +1,2556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Echo Heist</title>
+    <meta name="description" content="A cyberpunk neo-brutalist competitive grid heist game where your past paths return as echoes." />
+    <meta property="og:title" content="Echo Heist" />
+    <meta property="og:description" content="A cyberpunk neo-brutalist competitive grid heist game where your past paths return as echoes." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg-deep: #130926;
+        --bg-mid: #1d0e38;
+        --surface: #271449;
+        --surface-2: #321b5b;
+        --ink: #07030e;
+        --text: #f7f3ff;
+        --text-dim: #c6b8e6;
+        --cyan: #00f0ff;
+        --cyan-dim: #00a8b8;
+        --magenta: #ff2a9d;
+        --magenta-dim: #b51b70;
+        --yellow: #ffe600;
+        --yellow-dim: #cab500;
+        --danger: #ff4757;
+        --border: 3px solid #07030e;
+        --border-lg: 4px solid #07030e;
+        --shadow: 5px 5px 0 #07030e;
+        --shadow-sm: 3px 3px 0 #07030e;
+        --shadow-lg: 8px 8px 0 #07030e;
+        --font-display: "Arial Black", "Segoe UI Black", "Impact", system-ui, -apple-system, sans-serif;
+        --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg-deep);
+        color: var(--text);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        touch-action: manipulation;
+      }
+
+      body {
+        background-color: var(--bg-deep);
+        background-image:
+          linear-gradient(rgba(255, 230, 0, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+        background-size: 40px 40px;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Shell Layout */
+      .app {
+        width: 100%;
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 14px 16px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+      }
+
+      /* Header Bar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--surface);
+        border: var(--border-lg);
+        box-shadow: var(--shadow);
+        padding: 10px 14px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        background: var(--yellow);
+        border: var(--border);
+        box-shadow: 3px 3px 0 var(--ink);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .brand-mark svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+        letter-spacing: 0.02em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .brand-title .accent {
+        color: var(--cyan);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Buttons */
+      .btn {
+        appearance: none;
+        border: var(--border);
+        box-shadow: var(--shadow-sm);
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-weight: 800;
+        font-size: 0.85rem;
+        line-height: 1;
+        padding: 10px 14px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+      }
+
+      .btn:hover:not(:disabled) {
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 var(--ink);
+      }
+
+      .btn:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 2px;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-yellow {
+        background: var(--yellow);
+        color: var(--ink);
+      }
+
+      .btn-cyan {
+        background: var(--cyan);
+        color: var(--ink);
+      }
+
+      .btn-magenta {
+        background: var(--magenta);
+        color: var(--text);
+      }
+
+      .btn-ghost {
+        background: var(--bg-mid);
+        color: var(--text);
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        border: var(--border);
+        box-shadow: var(--shadow-sm);
+        background: var(--ink);
+        padding: 0;
+      }
+
+      .mode-btn {
+        appearance: none;
+        border: 0;
+        background: var(--bg-mid);
+        color: var(--text-dim);
+        font-family: var(--font-body);
+        font-weight: 800;
+        font-size: 0.8rem;
+        padding: 10px 12px;
+        min-height: 38px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+
+      .mode-btn + .mode-btn {
+        border-left: var(--border);
+      }
+
+      .mode-btn.active {
+        background: var(--cyan);
+        color: var(--ink);
+      }
+
+      .mode-btn:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: -3px;
+        position: relative;
+        z-index: 2;
+      }
+
+      /* HUD Strip */
+      .hud {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .score-card {
+        background: var(--surface);
+        border: var(--border-lg);
+        box-shadow: var(--shadow);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .score-card.p1 {
+        background: #0d2b3b;
+        border-color: var(--ink);
+      }
+
+      .score-card.p2 {
+        background: #381031;
+        border-color: var(--ink);
+      }
+
+      .score-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .player-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-display);
+        font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .player-label.p1 {
+        color: var(--cyan);
+      }
+
+      .player-label.p2 {
+        color: var(--magenta);
+      }
+
+      .swatch {
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--ink);
+        flex-shrink: 0;
+      }
+
+      .swatch.p1 {
+        background: var(--cyan);
+        transform: rotate(45deg);
+      }
+
+      .swatch.p2 {
+        background: var(--magenta);
+      }
+
+      .player-sub {
+        font-size: 0.74rem;
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .score-val {
+        font-family: var(--font-mono);
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        font-weight: 900;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 3px 3px 0 var(--ink);
+        flex-shrink: 0;
+      }
+
+      .score-card.p1 .score-val {
+        color: var(--cyan);
+      }
+
+      .score-card.p2 .score-val {
+        color: var(--magenta);
+      }
+
+      .center-hud {
+        background: var(--yellow);
+        color: var(--ink);
+        border: var(--border-lg);
+        box-shadow: var(--shadow);
+        padding: 8px 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 152px;
+        text-align: center;
+      }
+
+      .center-hud.urgent {
+        background: var(--danger);
+        color: var(--text);
+      }
+
+      .round-text {
+        font-size: 0.74rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.1;
+      }
+
+      .timer-val {
+        font-family: var(--font-mono);
+        font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+        font-weight: 900;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Main Play Grid */
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 16px;
+        align-items: start;
+      }
+
+      /* Board Frame */
+      .board-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 636px;
+        margin: 0 auto;
+        background: var(--ink);
+        border: var(--border-lg);
+        box-shadow: var(--shadow-lg);
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+      }
+
+      #gameCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      /* Canvas Overlays */
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 7, 32, 0.84);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 10;
+      }
+
+      .overlay.hidden {
+        display: none;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: var(--border-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.45rem, 3vw, 2.05rem);
+        line-height: 1.02;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--yellow);
+        text-shadow: 3px 3px 0 var(--ink);
+      }
+
+      .modal-sub {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.45;
+        color: var(--text);
+      }
+
+      .modal-rules {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.86rem;
+        line-height: 1.5;
+        color: var(--text-dim);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .modal-rules strong {
+        color: var(--text);
+      }
+
+      .modal-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .stat-box {
+        background: var(--bg-mid);
+        border: var(--border);
+        box-shadow: 3px 3px 0 var(--ink);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .stat-box.p1 .stat-head {
+        color: var(--cyan);
+      }
+
+      .stat-box.p2 .stat-head {
+        color: var(--magenta);
+      }
+
+      .stat-head {
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .stat-big {
+        font-family: var(--font-mono);
+        font-size: 1.6rem;
+        font-weight: 900;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-note {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text-dim);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .modal-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        background: var(--bg-mid);
+        border: var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .modal-table th,
+      .modal-table td {
+        padding: 7px 9px;
+        text-align: center;
+        border: 2px solid var(--ink);
+      }
+
+      .modal-table th {
+        background: var(--ink);
+        color: var(--yellow);
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+      }
+
+      .modal-table td.p1 {
+        color: var(--cyan);
+        font-weight: 800;
+      }
+
+      .modal-table td.p2 {
+        color: var(--magenta);
+        font-weight: 800;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .modal-actions .btn {
+        flex: 1;
+        min-height: 46px;
+        font-size: 0.92rem;
+      }
+
+      .modal-mode-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .modal-mode-label {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-dim);
+      }
+
+      /* Side Panel */
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: var(--border-lg);
+        box-shadow: var(--shadow);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .panel-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--yellow);
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .how-list {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 0.83rem;
+        line-height: 1.48;
+        color: var(--text-dim);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .how-list strong {
+        color: var(--text);
+      }
+
+      .legend {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-dim);
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .legend-chip {
+        width: 12px;
+        height: 12px;
+        background: var(--yellow);
+        border: 2px solid var(--ink);
+        transform: rotate(45deg);
+        flex-shrink: 0;
+      }
+
+      .legend-echo {
+        width: 14px;
+        height: 14px;
+        border: 2px dashed var(--magenta);
+        background: rgba(255, 42, 157, 0.25);
+        flex-shrink: 0;
+      }
+
+      .echo-info {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--text);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .echo-info span.dim {
+        color: var(--text-dim);
+      }
+
+      .key-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: var(--text-dim);
+      }
+
+      kbd {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 800;
+        background: var(--bg-deep);
+        color: var(--text);
+        border: 2px solid var(--ink);
+        box-shadow: 2px 2px 0 var(--ink);
+        padding: 3px 6px;
+        display: inline-block;
+      }
+
+      /* Touch D-Pad for Player 1 */
+      .touch-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .touch-label {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--cyan);
+      }
+
+      .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 60px);
+        grid-template-rows: repeat(3, 56px);
+        gap: 8px;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+
+      .dpad-btn {
+        appearance: none;
+        border: var(--border);
+        box-shadow: 4px 4px 0 var(--ink);
+        background: var(--bg-mid);
+        color: var(--cyan);
+        font-size: 1.3rem;
+        font-weight: 900;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        transition: transform 60ms ease, box-shadow 60ms ease, background-color 60ms ease;
+      }
+
+      .dpad-btn:active,
+      .dpad-btn.pressed {
+        background: var(--cyan);
+        color: var(--ink);
+        transform: translate(3px, 3px);
+        box-shadow: 1px 1px 0 var(--ink);
+      }
+
+      .dpad-btn:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 2px;
+      }
+
+      .dpad-up {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .dpad-left {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .dpad-center {
+        grid-column: 2;
+        grid-row: 2;
+        background: var(--ink);
+        border: var(--border);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 900;
+        color: var(--cyan);
+        pointer-events: none;
+      }
+
+      .dpad-right {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
+      .dpad-down {
+        grid-column: 2;
+        grid-row: 3;
+      }
+
+      /* Responsive */
+      @media (max-width: 960px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .board-wrap {
+          max-width: min(100%, 560px);
+        }
+
+        .side {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+
+        .touch-panel-wrap {
+          order: -1;
+          grid-column: 1 / -1;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .app {
+          padding: 10px 10px 20px;
+          gap: 10px;
+        }
+
+        .topbar {
+          padding: 8px 10px;
+          gap: 8px;
+        }
+
+        .top-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .hud {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+
+        .center-hud {
+          grid-column: 1 / -1;
+          order: -1;
+          flex-direction: row;
+          justify-content: space-between;
+          padding: 6px 14px;
+        }
+
+        .score-card {
+          padding: 8px 10px;
+        }
+
+        .side {
+          grid-template-columns: 1fr;
+        }
+
+        .dpad {
+          grid-template-columns: repeat(3, 66px);
+          grid-template-rows: repeat(3, 58px);
+          gap: 8px;
+        }
+
+        .modal {
+          padding: 16px;
+          gap: 11px;
+        }
+
+        .modal-rules {
+          font-size: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <polygon points="12,2 22,12 12,22 2,12" fill="#07030e" />
+              <polygon points="12,6 18,12 12,18 6,12" fill="#ffe600" />
+            </svg>
+          </div>
+          <h1 class="brand-title">Echo <span class="accent">Heist</span></h1>
+        </div>
+
+        <div class="top-actions">
+          <div class="mode-switch" role="group" aria-label="Game mode">
+            <button type="button" class="mode-btn active" id="modeBotBtn">VS Bot</button>
+            <button type="button" class="mode-btn" id="modePvpBtn">2 Players</button>
+          </div>
+          <button type="button" class="btn btn-ghost" id="soundBtn" aria-pressed="true">Sound: On</button>
+          <button type="button" class="btn btn-yellow" id="restartTopBtn">Restart</button>
+        </div>
+      </header>
+
+      <!-- HUD -->
+      <section class="hud" aria-label="Match scoreboard">
+        <div class="score-card p1">
+          <div class="score-meta">
+            <div class="player-label p1">
+              <span class="swatch p1" aria-hidden="true"></span>
+              <span>Player 1</span>
+            </div>
+            <div class="player-sub" id="p1Sub">WASD · 0 echoes</div>
+          </div>
+          <div class="score-val" id="p1Score">0</div>
+        </div>
+
+        <div class="center-hud" id="centerHud">
+          <div class="round-text" id="roundLabel">Round 1 / 3</div>
+          <div class="timer-val" id="timerLabel">15.0</div>
+        </div>
+
+        <div class="score-card p2">
+          <div class="score-meta">
+            <div class="player-label p2">
+              <span class="swatch p2" aria-hidden="true"></span>
+              <span id="p2Name">Bot</span>
+            </div>
+            <div class="player-sub" id="p2Sub">AI · 0 echoes</div>
+          </div>
+          <div class="score-val" id="p2Score">0</div>
+        </div>
+      </section>
+
+      <!-- Arena & Side Panel -->
+      <main class="main-grid">
+        <div class="board-wrap" id="boardWrap">
+          <canvas id="gameCanvas" aria-label="Echo Heist 13 by 13 game board"></canvas>
+
+          <!-- Title Overlay -->
+          <div class="overlay" id="titleOverlay">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titleHeading">
+              <h2 class="modal-title" id="titleHeading">Echo Heist</h2>
+              <p class="modal-sub">
+                Race for yellow data chips across <strong>3 rounds of 15 seconds</strong>. Every past run replays as a faded echo that scores for its owner and stuns the rival.
+              </p>
+              <div class="modal-mode-row">
+                <span class="modal-mode-label">Select Mode</span>
+                <div class="mode-switch" role="group" aria-label="Select match mode">
+                  <button type="button" class="mode-btn active" id="modalBotBtn">VS Bot</button>
+                  <button type="button" class="mode-btn" id="modalPvpBtn">2 Players</button>
+                </div>
+              </div>
+              <ul class="modal-rules">
+                <li><strong>6 data chips</strong> stay on the 13x13 grid. Grab one for +1 point and spawn a new chip.</li>
+                <li><strong>Echoes</strong> replay every previous round's path and collect chips for their owner.</li>
+                <li><strong>Hit a rival echo</strong> to get stunned for 1 second, then brief immunity.</li>
+              </ul>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-yellow" id="startMatchBtn">Start Match</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Round Summary Overlay -->
+          <div class="overlay hidden" id="roundOverlay">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="roundHeading">
+              <h2 class="modal-title" id="roundHeading">Round 1 Complete</h2>
+              <p class="modal-sub" id="roundSummaryText">Paths saved! Next round replays your echoes on the grid.</p>
+              <div class="modal-stats">
+                <div class="stat-box p1">
+                  <div class="stat-head">Player 1 Total</div>
+                  <div class="stat-big" id="roundP1Total">0</div>
+                  <div class="stat-note" id="roundP1Gain">This round: +0</div>
+                </div>
+                <div class="stat-box p2">
+                  <div class="stat-head" id="roundP2Head">Bot Total</div>
+                  <div class="stat-big" id="roundP2Total">0</div>
+                  <div class="stat-note" id="roundP2Gain">This round: +0</div>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-cyan" id="nextRoundBtn">Start next round</button>
+                <button type="button" class="btn btn-ghost" id="roundRestartBtn">Restart</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div class="overlay hidden" id="gameOverOverlay">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gameOverHeading">
+              <h2 class="modal-title" id="gameOverHeading">Player 1 Wins</h2>
+              <p class="modal-sub" id="gameOverSub">Final match results after 3 rounds.</p>
+              <table class="modal-table" aria-label="Round by round scores">
+                <thead>
+                  <tr>
+                    <th>Round</th>
+                    <th>P1</th>
+                    <th id="tableP2Head">Bot</th>
+                  </tr>
+                </thead>
+                <tbody id="scoreTableBody"></tbody>
+              </table>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-yellow" id="playAgainBtn">Play Again</button>
+                <button type="button" class="btn btn-magenta" id="switchModeBtn">Switch Mode</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <!-- Player 1 Touch Controls -->
+          <div class="panel touch-panel-wrap">
+            <div class="touch-panel">
+              <div class="touch-label">
+                <span>P1 Touch Pad</span>
+                <span style="color: var(--text-dim); font-family: var(--font-mono);">WASD</span>
+              </div>
+              <div class="dpad" aria-label="Player 1 directional controls">
+                <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Player 1 Up">&#9650;</button>
+                <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Player 1 Left">&#9664;</button>
+                <div class="dpad-center" aria-hidden="true">P1</div>
+                <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Player 1 Right">&#9654;</button>
+                <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Player 1 Down">&#9660;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- How to Play -->
+          <section class="panel" aria-label="How to play">
+            <h2 class="panel-title">How to Play</h2>
+            <ul class="how-list">
+              <li><strong>Grab yellow chips</strong> on the 13x13 grid for +1 point each. A new chip spawns instantly.</li>
+              <li><strong>3 rounds x 15s.</strong> Scores carry forward into the next round.</li>
+              <li><strong>Past runs echo.</strong> Each echo collects chips for its owner.</li>
+              <li><strong>Dodge rival echoes.</strong> Touching one stuns you for 1s, then grants brief immunity.</li>
+            </ul>
+            <div class="legend">
+              <div class="legend-item">
+                <span class="swatch p1" aria-hidden="true"></span>
+                <span>P1 Live</span>
+              </div>
+              <div class="legend-item">
+                <span class="swatch p2" aria-hidden="true"></span>
+                <span>P2 / Bot</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-chip" aria-hidden="true"></span>
+                <span>Data Chip</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-echo" aria-hidden="true"></span>
+                <span>Rival Echo</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Controls & Echo Status -->
+          <section class="panel" aria-label="Controls and echo tracker">
+            <h2 class="panel-title">Controls &amp; Echoes</h2>
+            <div class="key-row">
+              <span>Player 1 (Cyan)</span>
+              <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>
+            </div>
+            <div class="key-row">
+              <span id="controlP2Label">Player 2 (2P Mode)</span>
+              <span><kbd>&uarr;</kbd> <kbd>&larr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd></span>
+            </div>
+            <div class="echo-info" style="margin-top: 4px; padding-top: 8px; border-top: 2px solid var(--ink);">
+              <span class="dim">Active Echoes</span>
+              <strong id="echoCountLabel">0 (0 P1 / 0 P2)</strong>
+            </div>
+            <div class="echo-info">
+              <span class="dim">Chips on Grid</span>
+              <strong>6 Active</strong>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // ---- Constants ----
+        const GRID = 13;
+        const CHIP_TARGET = 6;
+        const TOTAL_ROUNDS = 3;
+        const ROUND_DURATION_MS = 15000;
+        const PLAYER_MOVE_MS = 138;
+        const BOT_MOVE_MS = 156;
+        const STUN_MS = 1000;
+        const IMMUNITY_MS = 1250;
+        const ROUND_START_IMMUNITY_MS = 650;
+        const COUNTDOWN_STEP_MS = 450;
+
+        const DIRS = {
+          up: { x: 0, y: -1, angle: -Math.PI / 2 },
+          down: { x: 0, y: 1, angle: Math.PI / 2 },
+          left: { x: -1, y: 0, angle: Math.PI },
+          right: { x: 1, y: 0, angle: 0 }
+        };
+
+        const P1_START = { x: 0, y: 0 };
+        const P2_START = { x: GRID - 1, y: GRID - 1 };
+
+        // ---- DOM Elements ----
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const boardWrap = document.getElementById("boardWrap");
+
+        const p1ScoreEl = document.getElementById("p1Score");
+        const p2ScoreEl = document.getElementById("p2Score");
+        const p1SubEl = document.getElementById("p1Sub");
+        const p2SubEl = document.getElementById("p2Sub");
+        const p2NameEl = document.getElementById("p2Name");
+        const roundLabelEl = document.getElementById("roundLabel");
+        const timerLabelEl = document.getElementById("timerLabel");
+        const centerHudEl = document.getElementById("centerHud");
+        const echoCountLabelEl = document.getElementById("echoCountLabel");
+        const controlP2LabelEl = document.getElementById("controlP2Label");
+
+        const modeBotBtn = document.getElementById("modeBotBtn");
+        const modePvpBtn = document.getElementById("modePvpBtn");
+        const modalBotBtn = document.getElementById("modalBotBtn");
+        const modalPvpBtn = document.getElementById("modalPvpBtn");
+        const soundBtn = document.getElementById("soundBtn");
+        const restartTopBtn = document.getElementById("restartTopBtn");
+
+        const titleOverlay = document.getElementById("titleOverlay");
+        const roundOverlay = document.getElementById("roundOverlay");
+        const gameOverOverlay = document.getElementById("gameOverOverlay");
+
+        const startMatchBtn = document.getElementById("startMatchBtn");
+        const roundHeadingEl = document.getElementById("roundHeading");
+        const roundSummaryTextEl = document.getElementById("roundSummaryText");
+        const roundP1TotalEl = document.getElementById("roundP1Total");
+        const roundP2TotalEl = document.getElementById("roundP2Total");
+        const roundP2HeadEl = document.getElementById("roundP2Head");
+        const roundP1GainEl = document.getElementById("roundP1Gain");
+        const roundP2GainEl = document.getElementById("roundP2Gain");
+        const nextRoundBtn = document.getElementById("nextRoundBtn");
+        const roundRestartBtn = document.getElementById("roundRestartBtn");
+
+        const gameOverHeadingEl = document.getElementById("gameOverHeading");
+        const gameOverSubEl = document.getElementById("gameOverSub");
+        const tableP2HeadEl = document.getElementById("tableP2Head");
+        const scoreTableBodyEl = document.getElementById("scoreTableBody");
+        const playAgainBtn = document.getElementById("playAgainBtn");
+        const switchModeBtn = document.getElementById("switchModeBtn");
+
+        const dpadButtons = Array.from(document.querySelectorAll(".dpad-btn"));
+
+        const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        // ---- Sound Synth (Web Audio API, Zero Libraries) ----
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudio() {
+          if (!soundEnabled) return null;
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(freq, endFreq, duration, type, volume) {
+          const ac = ensureAudio();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type || "square";
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(volume || 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        }
+
+        function sfxChip(owner, isEcho) {
+          if (isEcho) {
+            const base = owner === "p1" ? 560 : 480;
+            playTone(base, base * 1.4, 0.09, "triangle", 0.07);
+          } else if (owner === "p1") {
+            playTone(620, 980, 0.1, "square", 0.075);
+          } else {
+            playTone(500, 820, 0.1, "square", 0.075);
+          }
+        }
+
+        function sfxStun() {
+          playTone(210, 72, 0.24, "sawtooth", 0.11);
+          setTimeout(function () {
+            playTone(150, 58, 0.16, "square", 0.08);
+          }, 55);
+        }
+
+        function sfxTick(finalTick) {
+          playTone(finalTick ? 880 : 440, finalTick ? 960 : 380, finalTick ? 0.14 : 0.06, "square", 0.06);
+        }
+
+        function sfxRoundEnd() {
+          playTone(440, 440, 0.1, "square", 0.07);
+          setTimeout(function () { playTone(554, 554, 0.1, "square", 0.07); }, 95);
+          setTimeout(function () { playTone(659, 880, 0.2, "square", 0.08); }, 190);
+        }
+
+        function sfxMove() {
+          playTone(165, 195, 0.03, "triangle", 0.02);
+        }
+
+        // ---- Game State ----
+        let mode = "bot"; // 'bot' | 'pvp'
+        let state = "TITLE"; // 'TITLE' | 'COUNTDOWN' | 'PLAYING' | 'ROUND_END' | 'GAME_OVER'
+        let round = 1;
+        let roundElapsedMs = 0;
+        let countdownMs = 0;
+        let lastCountdownBeep = -1;
+        let lastSecondBeep = -1;
+
+        let scores = { p1: 0, p2: 0 };
+        let roundHistory = []; // [{ round, p1Live, p1Echo, p2Live, p2Echo }]
+        let currentRoundGain = { p1Live: 0, p1Echo: 0, p2Live: 0, p2Echo: 0 };
+
+        // Recorded paths: each entry { owner, roundNum, segments: [{ t0, t1, x0, y0, x1, y1, dir }] }
+        let recordedEchoes = [];
+        let activeRecording = { p1: [], p2: [] };
+        let liveEchoStates = []; // updated each frame for drawing & collision
+
+        let players = {
+          p1: null,
+          p2: null
+        };
+
+        let chips = []; // [{ id, x, y, spawnAnim }]
+        let nextChipId = 1;
+
+        let particles = [];
+        let popups = [];
+        let shakeTime = 0;
+        let shakeMag = 0;
+        let flashAlpha = 0;
+        let flashColor = "#ff4757";
+        let animClock = 0;
+
+        // Input queues (most recently pressed held key wins)
+        const inputP1 = { held: [], buffered: null };
+        const inputP2 = { held: [], buffered: null };
+        let touchHeldDir = null;
+
+        // ---- Canvas Sizing ----
+        let canvasCssSize = 520;
+        let dpr = 1;
+
+        function resizeCanvas() {
+          const rect = boardWrap.getBoundingClientRect();
+          const size = Math.max(240, Math.floor(Math.min(rect.width, rect.height || rect.width)));
+          canvasCssSize = size;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(size * dpr);
+          canvas.height = Math.round(size * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        // ---- Helpers ----
+        function p2DisplayName() {
+          return mode === "bot" ? "Bot" : "Player 2";
+        }
+
+        function createPlayer(id, start, moveMs, facing) {
+          return {
+            id: id,
+            gx: start.x,
+            gy: start.y,
+            fromX: start.x,
+            fromY: start.y,
+            moveStartMs: -1,
+            moveEndMs: -1,
+            moveMs: moveMs,
+            moving: false,
+            dir: facing,
+            rx: start.x,
+            ry: start.y,
+            stunTimer: 0,
+            immuneTimer: ROUND_START_IMMUNITY_MS,
+            lastMoveDir: null,
+            pulse: 0
+          };
+        }
+
+        function pushDir(queue, dir) {
+          const idx = queue.held.indexOf(dir);
+          if (idx !== -1) queue.held.splice(idx, 1);
+          queue.held.push(dir);
+          queue.buffered = dir;
+        }
+
+        function removeDir(queue, dir) {
+          const idx = queue.held.indexOf(dir);
+          if (idx !== -1) queue.held.splice(idx, 1);
+        }
+
+        function clearInputs() {
+          inputP1.held.length = 0;
+          inputP1.buffered = null;
+          inputP2.held.length = 0;
+          inputP2.buffered = null;
+          touchHeldDir = null;
+          dpadButtons.forEach(function (b) { b.classList.remove("pressed"); });
+        }
+
+        function getCellKey(x, y) {
+          return x + "," + y;
+        }
+
+        function isInside(x, y) {
+          return x >= 0 && x < GRID && y >= 0 && y < GRID;
+        }
+
+        function spawnChip() {
+          const blocked = new Set();
+          chips.forEach(function (c) {
+            blocked.add(getCellKey(c.x, c.y));
+          });
+
+          const occupiedPlayers = new Set();
+          if (players.p1) occupiedPlayers.add(getCellKey(players.p1.gx, players.p1.gy));
+          if (players.p2) occupiedPlayers.add(getCellKey(players.p2.gx, players.p2.gy));
+
+          const preferred = [];
+          const fallback = [];
+          for (let y = 0; y < GRID; y++) {
+            for (let x = 0; x < GRID; x++) {
+              const key = getCellKey(x, y);
+              if (blocked.has(key)) continue;
+              if (!occupiedPlayers.has(key)) {
+                preferred.push({ x: x, y: y });
+              } else {
+                fallback.push({ x: x, y: y });
+              }
+            }
+          }
+
+          const pool = preferred.length > 0 ? preferred : fallback;
+          if (pool.length === 0) return;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          chips.push({
+            id: nextChipId++,
+            x: pick.x,
+            y: pick.y,
+            spawnAnim: 0
+          });
+        }
+
+        function seedInitialChips() {
+          chips = [];
+          // Balanced opening trio mirrored across the board so both sides have fun immediate lines
+          const openPairs = [
+            [{ x: 2, y: 1 }, { x: 10, y: 11 }],
+            [{ x: 1, y: 4 }, { x: 11, y: 8 }],
+            [{ x: 5, y: 3 }, { x: 7, y: 9 }],
+            [{ x: 3, y: 6 }, { x: 9, y: 6 }],
+            [{ x: 4, y: 2 }, { x: 8, y: 10 }],
+            [{ x: 2, y: 5 }, { x: 10, y: 7 }]
+          ];
+          const chosen = [];
+          while (chosen.length < 3 && openPairs.length > 0) {
+            const i = Math.floor(Math.random() * openPairs.length);
+            const pair = openPairs.splice(i, 1)[0];
+            chosen.push(pair[0], pair[1]);
+          }
+          chosen.forEach(function (pt) {
+            chips.push({ id: nextChipId++, x: pt.x, y: pt.y, spawnAnim: 1 });
+          });
+          while (chips.length < CHIP_TARGET) {
+            spawnChip();
+          }
+        }
+
+        function burstParticles(gx, gy, color, count) {
+          if (reducedMotionQuery.matches) return;
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+            const speed = 1.6 + Math.random() * 3.4;
+            particles.push({
+              x: gx,
+              y: gy,
+              vx: Math.cos(ang) * speed,
+              vy: Math.sin(ang) * speed,
+              life: 0.35 + Math.random() * 0.25,
+              maxLife: 0.6,
+              size: 0.08 + Math.random() * 0.09,
+              color: color,
+              rot: Math.random() * Math.PI
+            });
+          }
+        }
+
+        function addPopup(gx, gy, text, color) {
+          popups.push({
+            x: gx,
+            y: gy,
+            text: text,
+            color: color,
+            life: 0.72,
+            maxLife: 0.72
+          });
+        }
+
+        function triggerShake(mag, time) {
+          if (reducedMotionQuery.matches) return;
+          shakeMag = Math.max(shakeMag, mag);
+          shakeTime = Math.max(shakeTime, time);
+        }
+
+        // ---- UI Sync ----
+        function syncModeUI() {
+          const isBot = mode === "bot";
+          modeBotBtn.classList.toggle("active", isBot);
+          modePvpBtn.classList.toggle("active", !isBot);
+          modalBotBtn.classList.toggle("active", isBot);
+          modalPvpBtn.classList.toggle("active", !isBot);
+          p2NameEl.textContent = isBot ? "Bot" : "Player 2";
+          controlP2LabelEl.textContent = isBot ? "Player 2 (2P Mode)" : "Player 2 (Magenta)";
+          syncHud();
+        }
+
+        function syncHud() {
+          p1ScoreEl.textContent = String(scores.p1);
+          p2ScoreEl.textContent = String(scores.p2);
+          const p1Echoes = recordedEchoes.filter(function (e) { return e.owner === "p1"; }).length;
+          const p2Echoes = recordedEchoes.filter(function (e) { return e.owner === "p2"; }).length;
+          p1SubEl.textContent = "WASD · " + p1Echoes + (p1Echoes === 1 ? " echo" : " echoes");
+          p2SubEl.textContent = (mode === "bot" ? "AI" : "Arrows") + " · " + p2Echoes + (p2Echoes === 1 ? " echo" : " echoes");
+          echoCountLabelEl.textContent = recordedEchoes.length + " (" + p1Echoes + " P1 / " + p2Echoes + " " + (mode === "bot" ? "Bot" : "P2") + ")";
+
+          roundLabelEl.textContent = "Round " + round + " / " + TOTAL_ROUNDS;
+          const rem = Math.max(0, ROUND_DURATION_MS - roundElapsedMs) / 1000;
+          timerLabelEl.textContent = rem.toFixed(1);
+          const urgent = state === "PLAYING" && rem <= 3.0;
+          centerHudEl.classList.toggle("urgent", urgent);
+        }
+
+        function hideAllOverlays() {
+          titleOverlay.classList.add("hidden");
+          roundOverlay.classList.add("hidden");
+          gameOverOverlay.classList.add("hidden");
+        }
+
+        // ---- Match Lifecycle ----
+        function resetMatch(startImmediately) {
+          scores = { p1: 0, p2: 0 };
+          round = 1;
+          roundElapsedMs = 0;
+          roundHistory = [];
+          recordedEchoes = [];
+          activeRecording = { p1: [], p2: [] };
+          liveEchoStates = [];
+          particles = [];
+          popups = [];
+          clearInputs();
+          setupRoundEntities();
+          syncModeUI();
+
+          if (startImmediately) {
+            beginRoundCountdown();
+          } else {
+            state = "TITLE";
+            hideAllOverlays();
+            titleOverlay.classList.remove("hidden");
+            syncHud();
+          }
+        }
+
+        function setupRoundEntities() {
+          players.p1 = createPlayer("p1", P1_START, PLAYER_MOVE_MS, "right");
+          players.p2 = createPlayer("p2", P2_START, mode === "bot" ? BOT_MOVE_MS : PLAYER_MOVE_MS, "left");
+          activeRecording = { p1: [], p2: [] };
+          currentRoundGain = { p1Live: 0, p1Echo: 0, p2Live: 0, p2Echo: 0 };
+          roundElapsedMs = 0;
+          lastSecondBeep = -1;
+          seedInitialChips();
+          buildEchoStates(0);
+        }
+
+        function beginRoundCountdown() {
+          hideAllOverlays();
+          state = "COUNTDOWN";
+          countdownMs = COUNTDOWN_STEP_MS * 3;
+          lastCountdownBeep = -1;
+          syncHud();
+        }
+
+        function finishRound() {
+          // Save current round's paths as echoes for future rounds
+          recordedEchoes.push({
+            owner: "p1",
+            roundNum: round,
+            segments: activeRecording.p1.slice()
+          });
+          recordedEchoes.push({
+            owner: "p2",
+            roundNum: round,
+            segments: activeRecording.p2.slice()
+          });
+
+          roundHistory.push({
+            round: round,
+            p1Live: currentRoundGain.p1Live,
+            p1Echo: currentRoundGain.p1Echo,
+            p2Live: currentRoundGain.p2Live,
+            p2Echo: currentRoundGain.p2Echo
+          });
+
+          sfxRoundEnd();
+          syncHud();
+
+          if (round < TOTAL_ROUNDS) {
+            state = "ROUND_END";
+            const p1G = currentRoundGain.p1Live + currentRoundGain.p1Echo;
+            const p2G = currentRoundGain.p2Live + currentRoundGain.p2Echo;
+            roundHeadingEl.textContent = "Round " + round + " Complete";
+            roundSummaryTextEl.textContent =
+              "Both paths recorded! Round " + (round + 1) + " adds 2 new echoes (" + recordedEchoes.length + " total on the grid).";
+            roundP1TotalEl.textContent = String(scores.p1);
+            roundP2TotalEl.textContent = String(scores.p2);
+            roundP2HeadEl.textContent = p2DisplayName() + " Total";
+            roundP1GainEl.textContent = "Round: +" + p1G + " (" + currentRoundGain.p1Live + " live, " + currentRoundGain.p1Echo + " echo)";
+            roundP2GainEl.textContent = "Round: +" + p2G + " (" + currentRoundGain.p2Live + " live, " + currentRoundGain.p2Echo + " echo)";
+            roundOverlay.classList.remove("hidden");
+          } else {
+            showGameOver();
+          }
+        }
+
+        function startNextRound() {
+          if (round >= TOTAL_ROUNDS) {
+            resetMatch(true);
+            return;
+          }
+          round += 1;
+          clearInputs();
+          particles = [];
+          popups = [];
+          setupRoundEntities();
+          beginRoundCountdown();
+        }
+
+        function showGameOver() {
+          state = "GAME_OVER";
+          const p2Name = p2DisplayName();
+          if (scores.p1 > scores.p2) {
+            gameOverHeadingEl.textContent = "Player 1 Wins";
+            gameOverHeadingEl.style.color = "var(--cyan)";
+            gameOverSubEl.textContent = "Player 1 wins " + scores.p1 + " to " + scores.p2 + " after 3 rounds.";
+          } else if (scores.p2 > scores.p1) {
+            gameOverHeadingEl.textContent = p2Name + " Wins";
+            gameOverHeadingEl.style.color = "var(--magenta)";
+            gameOverSubEl.textContent = p2Name + " wins " + scores.p2 + " to " + scores.p1 + " after 3 rounds.";
+          } else {
+            gameOverHeadingEl.textContent = "Draw";
+            gameOverHeadingEl.style.color = "var(--yellow)";
+            gameOverSubEl.textContent = "Tied at " + scores.p1 + " points each after 3 rounds.";
+          }
+
+          tableP2HeadEl.textContent = p2Name;
+          scoreTableBodyEl.innerHTML = "";
+
+          roundHistory.forEach(function (rh) {
+            const tr = document.createElement("tr");
+            const tdR = document.createElement("td");
+            tdR.textContent = "R" + rh.round;
+            const td1 = document.createElement("td");
+            td1.className = "p1";
+            td1.textContent = "+" + (rh.p1Live + rh.p1Echo) + (rh.p1Echo > 0 ? " (" + rh.p1Echo + "E)" : "");
+            const td2 = document.createElement("td");
+            td2.className = "p2";
+            td2.textContent = "+" + (rh.p2Live + rh.p2Echo) + (rh.p2Echo > 0 ? " (" + rh.p2Echo + "E)" : "");
+            tr.appendChild(tdR);
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            scoreTableBodyEl.appendChild(tr);
+          });
+
+          const totalRow = document.createElement("tr");
+          const tdTR = document.createElement("td");
+          tdTR.innerHTML = "<strong>Total</strong>";
+          const tdT1 = document.createElement("td");
+          tdT1.className = "p1";
+          tdT1.innerHTML = "<strong>" + scores.p1 + "</strong>";
+          const tdT2 = document.createElement("td");
+          tdT2.className = "p2";
+          tdT2.innerHTML = "<strong>" + scores.p2 + "</strong>";
+          totalRow.appendChild(tdTR);
+          totalRow.appendChild(tdT1);
+          totalRow.appendChild(tdT2);
+          scoreTableBodyEl.appendChild(totalRow);
+
+          gameOverOverlay.classList.remove("hidden");
+        }
+
+        function setMode(newMode) {
+          if (mode === newMode) return;
+          mode = newMode;
+          resetMatch(false);
+        }
+
+        // ---- Movement & Recording ----
+        function startPlayerStep(player, dirName, elapsedMs) {
+          const d = DIRS[dirName];
+          if (!d) return false;
+          const nx = player.gx + d.x;
+          const ny = player.gy + d.y;
+          player.dir = dirName;
+          if (!isInside(nx, ny)) return false;
+
+          player.fromX = player.gx;
+          player.fromY = player.gy;
+          player.gx = nx;
+          player.gy = ny;
+          player.moveStartMs = elapsedMs;
+          player.moveEndMs = elapsedMs + player.moveMs;
+          player.moving = true;
+          player.lastMoveDir = dirName;
+
+          // Record exact step segment for future round echoes
+          activeRecording[player.id].push({
+            t0: elapsedMs,
+            t1: elapsedMs + player.moveMs,
+            x0: player.fromX,
+            y0: player.fromY,
+            x1: player.gx,
+            y1: player.gy,
+            dir: dirName
+          });
+
+          if (player.id === "p1") {
+            sfxMove();
+          }
+          return true;
+        }
+
+        function chooseBotDirection(bot, p1) {
+          const rivalEchoes = liveEchoStates.filter(function (e) { return e.owner === "p1"; });
+          const dirNames = ["up", "down", "left", "right"];
+          const opposite = { up: "down", down: "up", left: "right", right: "left" };
+
+          // Pick target chips ranked by distance & slight anti-duplication with P1
+          let bestDir = null;
+          let bestScore = -Infinity;
+
+          for (let i = 0; i < dirNames.length; i++) {
+            const dn = dirNames[i];
+            const d = DIRS[dn];
+            const nx = bot.gx + d.x;
+            const ny = bot.gy + d.y;
+            if (!isInside(nx, ny)) continue;
+
+            // Find closest chip utility
+            let bestChipScore = -999;
+            for (let c = 0; c < chips.length; c++) {
+              const chip = chips[c];
+              const botDist = Math.abs(nx - chip.x) + Math.abs(ny - chip.y);
+              const p1Dist = Math.abs(p1.gx - chip.x) + Math.abs(p1.gy - chip.y);
+              // Prefer close chips; slightly deprioritize chips P1 is already right next to
+              let cScore = 100 - botDist * 6.5;
+              if (p1Dist < botDist && botDist > 1) {
+                cScore -= 4.5;
+              }
+              if (botDist === 0) {
+                cScore += 35;
+              }
+              if (cScore > bestChipScore) bestChipScore = cScore;
+            }
+
+            // Avoid rival echoes unless immune
+            let dangerPenalty = 0;
+            if (bot.immuneTimer <= 0) {
+              for (let e = 0; e < rivalEchoes.length; e++) {
+                const echo = rivalEchoes[e];
+                const ed = Math.hypot(nx - echo.x, ny - echo.y);
+                if (ed < 0.85) {
+                  dangerPenalty += 120;
+                } else if (ed < 1.6) {
+                  dangerPenalty += 38;
+                } else if (ed < 2.2) {
+                  dangerPenalty += 8;
+                }
+              }
+            }
+
+            // Mild hysteresis to avoid dithering
+            let smoothBonus = 0;
+            if (bot.lastMoveDir && dn === opposite[bot.lastMoveDir]) {
+              smoothBonus -= 2.2;
+            }
+            const jitter = (Math.random() - 0.5) * 1.1;
+
+            const total = bestChipScore - dangerPenalty + smoothBonus + jitter;
+            if (total > bestScore) {
+              bestScore = total;
+              bestDir = dn;
+            }
+          }
+
+          return bestDir;
+        }
+
+        function updatePlayer(player, queue, dtMs, elapsedMs) {
+          if (player.stunTimer > 0) {
+            player.stunTimer = Math.max(0, player.stunTimer - dtMs);
+            if (player.stunTimer === 0) {
+              player.immuneTimer = IMMUNITY_MS;
+            }
+            // Freeze visuals at current interpolated position while stunned
+            return;
+          }
+
+          if (player.immuneTimer > 0) {
+            player.immuneTimer = Math.max(0, player.immuneTimer - dtMs);
+          }
+
+          if (player.moving) {
+            const dur = Math.max(1, player.moveEndMs - player.moveStartMs);
+            const t = (elapsedMs - player.moveStartMs) / dur;
+            if (t >= 1) {
+              player.rx = player.gx;
+              player.ry = player.gy;
+              player.moving = false;
+            } else {
+              // Crisp slight ease-out interpolation
+              const e = 1 - Math.pow(1 - Math.max(0, t), 1.6);
+              player.rx = player.fromX + (player.gx - player.fromX) * e;
+              player.ry = player.fromY + (player.gy - player.fromY) * e;
+            }
+          } else {
+            player.rx = player.gx;
+            player.ry = player.gy;
+          }
+
+          if (!player.moving) {
+            let nextDir = null;
+            if (player.id === "p2" && mode === "bot") {
+              nextDir = chooseBotDirection(player, players.p1);
+            } else {
+              if (queue.buffered) {
+                nextDir = queue.buffered;
+                queue.buffered = null;
+              } else if (queue.held.length > 0) {
+                nextDir = queue.held[queue.held.length - 1];
+              }
+            }
+            if (nextDir) {
+              startPlayerStep(player, nextDir, elapsedMs);
+            }
+          }
+        }
+
+        // ---- Echo Replay ----
+        function buildEchoStates(elapsedMs) {
+          liveEchoStates = [];
+          for (let i = 0; i < recordedEchoes.length; i++) {
+            const rec = recordedEchoes[i];
+            const start = rec.owner === "p1" ? P1_START : P2_START;
+            let ex = start.x;
+            let ey = start.y;
+            let dir = rec.owner === "p1" ? "right" : "left";
+            const trail = [];
+
+            const segs = rec.segments;
+            let latestIdx = -1;
+            for (let s = 0; s < segs.length; s++) {
+              if (segs[s].t0 <= elapsedMs) {
+                latestIdx = s;
+              } else {
+                break;
+              }
+            }
+
+            if (latestIdx >= 0) {
+              const seg = segs[latestIdx];
+              dir = seg.dir;
+              if (elapsedMs >= seg.t1) {
+                ex = seg.x1;
+                ey = seg.y1;
+              } else {
+                const u = Math.max(0, Math.min(1, (elapsedMs - seg.t0) / Math.max(1, seg.t1 - seg.t0)));
+                const e = 1 - Math.pow(1 - u, 1.6);
+                ex = seg.x0 + (seg.x1 - seg.x0) * e;
+                ey = seg.y0 + (seg.y1 - seg.y0) * e;
+              }
+
+              // Gather last 5 path positions for ghost trail
+              const trailStart = Math.max(0, latestIdx - 4);
+              for (let k = trailStart; k <= latestIdx; k++) {
+                trail.push({ x: segs[k].x0, y: segs[k].y0 });
+              }
+            }
+
+            // Older round echoes slightly more faded than newer round echoes
+            const age = round - rec.roundNum;
+            const alpha = age >= 2 ? 0.44 : 0.62;
+
+            liveEchoStates.push({
+              owner: rec.owner,
+              roundNum: rec.roundNum,
+              x: ex,
+              y: ey,
+              dir: dir,
+              trail: trail,
+              alpha: alpha
+            });
+          }
+        }
+
+        // ---- Collisions ----
+        function checkChipPickups() {
+          for (let i = chips.length - 1; i >= 0; i--) {
+            const chip = chips[i];
+            let collector = null;
+            let isEcho = false;
+
+            // Check live players first
+            const d1 = Math.hypot(players.p1.rx - chip.x, players.p1.ry - chip.y);
+            const d2 = Math.hypot(players.p2.rx - chip.x, players.p2.ry - chip.y);
+
+            if (d1 < 0.56 && d2 < 0.56) {
+              collector = d1 <= d2 ? "p1" : "p2";
+            } else if (d1 < 0.56) {
+              collector = "p1";
+            } else if (d2 < 0.56) {
+              collector = "p2";
+            } else {
+              // Check echoes (echo collects chips for its owner!)
+              let bestEchoDist = 0.52;
+              for (let e = 0; e < liveEchoStates.length; e++) {
+                const ec = liveEchoStates[e];
+                const de = Math.hypot(ec.x - chip.x, ec.y - chip.y);
+                if (de < bestEchoDist) {
+                  bestEchoDist = de;
+                  collector = ec.owner;
+                  isEcho = true;
+                }
+              }
+            }
+
+            if (collector) {
+              scores[collector] += 1;
+              if (collector === "p1") {
+                if (isEcho) currentRoundGain.p1Echo += 1;
+                else currentRoundGain.p1Live += 1;
+              } else {
+                if (isEcho) currentRoundGain.p2Echo += 1;
+                else currentRoundGain.p2Live += 1;
+              }
+
+              const col = collector === "p1" ? "#00f0ff" : "#ff2a9d";
+              burstParticles(chip.x, chip.y, "#ffe600", 8);
+              burstParticles(chip.x, chip.y, col, 4);
+              addPopup(chip.x, chip.y, isEcho ? "ECHO +1" : "+1", isEcho ? "#ffe600" : col);
+              sfxChip(collector, isEcho);
+
+              chips.splice(i, 1);
+              spawnChip();
+              syncHud();
+            }
+          }
+        }
+
+        function checkEchoStuns() {
+          const checkOne = function (player) {
+            if (player.stunTimer > 0 || player.immuneTimer > 0) return;
+            for (let e = 0; e < liveEchoStates.length; e++) {
+              const ec = liveEchoStates[e];
+              if (ec.owner === player.id) continue; // Own echoes never stun you
+              const dist = Math.hypot(player.rx - ec.x, player.ry - ec.y);
+              if (dist < 0.54) {
+                player.stunTimer = STUN_MS;
+                player.moving = false;
+                player.gx = Math.round(player.rx);
+                player.gy = Math.round(player.ry);
+                player.fromX = player.gx;
+                player.fromY = player.gy;
+                player.rx = player.gx;
+                player.ry = player.gy;
+                const rec = activeRecording[player.id];
+                if (rec && rec.length > 0 && rec[rec.length - 1].t1 > roundElapsedMs) {
+                  rec[rec.length - 1].t1 = roundElapsedMs;
+                  rec[rec.length - 1].x1 = player.gx;
+                  rec[rec.length - 1].y1 = player.gy;
+                }
+                burstParticles(player.rx, player.ry, "#ff4757", 12);
+                addPopup(player.rx, player.ry, "STUN!", "#ff4757");
+                triggerShake(7, 0.24);
+                flashAlpha = 0.26;
+                flashColor = "#ff4757";
+                sfxStun();
+                break;
+              }
+            }
+          };
+
+          checkOne(players.p1);
+          checkOne(players.p2);
+        }
+
+        // ---- Main Loop ----
+        let lastFrameTime = performance.now();
+
+        function tick(now) {
+          const rawDt = now - lastFrameTime;
+          lastFrameTime = now;
+          const dtMs = Math.min(rawDt, 48);
+          const dtSec = dtMs / 1000;
+          animClock += dtSec;
+
+          if (shakeTime > 0) {
+            shakeTime = Math.max(0, shakeTime - dtSec);
+          }
+          if (flashAlpha > 0) {
+            flashAlpha = Math.max(0, flashAlpha - dtSec * 1.6);
+          }
+
+          if (state === "COUNTDOWN") {
+            countdownMs -= dtMs;
+            const step = Math.ceil(countdownMs / COUNTDOWN_STEP_MS);
+            if (step !== lastCountdownBeep && step > 0 && step <= 3) {
+              lastCountdownBeep = step;
+              sfxTick(false);
+            }
+            if (countdownMs <= 0) {
+              state = "PLAYING";
+              sfxTick(true);
+              syncHud();
+            }
+          } else if (state === "PLAYING") {
+            roundElapsedMs += dtMs;
+
+            const remSec = Math.ceil(Math.max(0, ROUND_DURATION_MS - roundElapsedMs) / 1000);
+            if (remSec <= 3 && remSec > 0 && remSec !== lastSecondBeep) {
+              lastSecondBeep = remSec;
+              sfxTick(false);
+            }
+
+            if (roundElapsedMs >= ROUND_DURATION_MS) {
+              roundElapsedMs = ROUND_DURATION_MS;
+              buildEchoStates(roundElapsedMs);
+              finishRound();
+            } else {
+              updatePlayer(players.p1, inputP1, dtMs, roundElapsedMs);
+              updatePlayer(players.p2, inputP2, dtMs, roundElapsedMs);
+              buildEchoStates(roundElapsedMs);
+              checkEchoStuns();
+              checkChipPickups();
+              syncHud();
+            }
+          }
+
+          // Animate chips, particles, and popups
+          for (let i = 0; i < chips.length; i++) {
+            chips[i].spawnAnim = Math.min(1, chips[i].spawnAnim + dtSec * 5.2);
+          }
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dtSec;
+            p.y += p.vy * dtSec;
+            p.vx *= 0.92;
+            p.vy *= 0.92;
+            p.rot += dtSec * 6;
+            p.life -= dtSec;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+          for (let i = popups.length - 1; i >= 0; i--) {
+            const pop = popups[i];
+            pop.y -= dtSec * 1.15;
+            pop.life -= dtSec;
+            if (pop.life <= 0) popups.splice(i, 1);
+          }
+
+          render();
+          requestAnimationFrame(tick);
+        }
+
+        // ---- Rendering ----
+        function render() {
+          const size = canvasCssSize;
+          const pad = Math.round(size * 0.025);
+          const boardSize = size - pad * 2;
+          const cell = boardSize / GRID;
+
+          ctx.save();
+          ctx.clearRect(0, 0, size, size);
+
+          // Screen shake on stun
+          if (shakeTime > 0 && !reducedMotionQuery.matches) {
+            const mag = shakeMag * (shakeTime / 0.24);
+            ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+          }
+
+          // Outer deep-black frame fill
+          ctx.fillStyle = "#07030e";
+          ctx.fillRect(0, 0, size, size);
+
+          // 13x13 grid checkerboard
+          for (let y = 0; y < GRID; y++) {
+            for (let x = 0; x < GRID; x++) {
+              const px = pad + x * cell;
+              const py = pad + y * cell;
+              ctx.fillStyle = (x + y) % 2 === 0 ? "#1b0d36" : "#221144";
+              ctx.fillRect(px, py, cell + 0.5, cell + 0.5);
+            }
+          }
+
+          // Corner spawn pads
+          drawSpawnPad(pad, 0, 0, cell, "#00f0ff", "P1");
+          drawSpawnPad(pad, GRID - 1, GRID - 1, cell, "#ff2a9d", mode === "bot" ? "BOT" : "P2");
+
+          // Center landmark diamond
+          const cxMid = pad + 6.5 * cell;
+          const cyMid = pad + 6.5 * cell;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 230, 0, 0.22)";
+          ctx.lineWidth = Math.max(2, cell * 0.055);
+          ctx.beginPath();
+          ctx.moveTo(cxMid, cyMid - cell * 0.36);
+          ctx.lineTo(cxMid + cell * 0.36, cyMid);
+          ctx.lineTo(cxMid, cyMid + cell * 0.36);
+          ctx.lineTo(cxMid - cell * 0.36, cyMid);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+
+          // Crisp grid lines
+          ctx.strokeStyle = "#0c051a";
+          ctx.lineWidth = Math.max(1.5, cell * 0.04);
+          ctx.beginPath();
+          for (let i = 0; i <= GRID; i++) {
+            const p = pad + i * cell;
+            ctx.moveTo(p, pad);
+            ctx.lineTo(p, pad + boardSize);
+            ctx.moveTo(pad, p);
+            ctx.lineTo(pad + boardSize, p);
+          }
+          ctx.stroke();
+
+          // Echo trails first so chips/players sit above trails
+          for (let i = 0; i < liveEchoStates.length; i++) {
+            drawEchoTrail(liveEchoStates[i], pad, cell);
+          }
+
+          // Data Chips (yellow neo-brutalist chips)
+          for (let i = 0; i < chips.length; i++) {
+            drawChip(chips[i], pad, cell);
+          }
+
+          // Echo bodies
+          for (let i = 0; i < liveEchoStates.length; i++) {
+            drawEcho(liveEchoStates[i], pad, cell);
+          }
+
+          // Live Players
+          if (players.p1) drawPlayer(players.p1, pad, cell);
+          if (players.p2) drawPlayer(players.p2, pad, cell);
+
+          // Particles
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const px = pad + (p.x + 0.5) * cell;
+            const py = pad + (p.y + 0.5) * cell;
+            const alpha = Math.max(0, p.life / p.maxLife);
+            const s = p.size * cell;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.strokeStyle = "#07030e";
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(-s, -s, s * 2, s * 2);
+            ctx.strokeRect(-s, -s, s * 2, s * 2);
+            ctx.restore();
+          }
+
+          // Floating Score / Stun Popups
+          for (let i = 0; i < popups.length; i++) {
+            const pop = popups[i];
+            const px = pad + (pop.x + 0.5) * cell;
+            const py = pad + (pop.y + 0.15) * cell;
+            const alpha = Math.min(1, (pop.life / pop.maxLife) * 1.6);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = "900 " + Math.max(12, Math.round(cell * 0.36)) + "px 'Arial Black', system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#07030e";
+            ctx.strokeText(pop.text, px, py);
+            ctx.fillStyle = pop.color;
+            ctx.fillText(pop.text, px, py);
+            ctx.restore();
+          }
+
+          // Subtle impact flash
+          if (flashAlpha > 0) {
+            ctx.fillStyle = flashColor;
+            ctx.globalAlpha = flashAlpha;
+            ctx.fillRect(0, 0, size, size);
+            ctx.globalAlpha = 1;
+          }
+
+          // Countdown Banner directly on canvas
+          if (state === "COUNTDOWN") {
+            const step = Math.ceil(countdownMs / COUNTDOWN_STEP_MS);
+            const label = step > 0 ? String(step) : "GO";
+            ctx.save();
+            ctx.fillStyle = "rgba(13, 6, 28, 0.5)";
+            ctx.fillRect(pad, pad, boardSize, boardSize);
+            ctx.translate(size / 2, size / 2);
+            ctx.rotate(-0.04);
+            const bw = size * 0.34;
+            const bh = size * 0.2;
+            ctx.fillStyle = "#07030e";
+            ctx.fillRect(-bw / 2 + 6, -bh / 2 + 6, bw, bh);
+            ctx.fillStyle = step === 1 ? "#00f0ff" : "#ffe600";
+            ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = "#07030e";
+            ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+            ctx.fillStyle = "#07030e";
+            ctx.font = "900 " + Math.round(size * 0.12) + "px 'Arial Black', Impact, system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, 0, 2);
+            ctx.restore();
+          }
+
+          // Outer border stroke
+          ctx.strokeStyle = "#07030e";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(pad, pad, boardSize, boardSize);
+
+          ctx.restore();
+        }
+
+        function drawSpawnPad(pad, gx, gy, cell, color, label) {
+          const px = pad + gx * cell;
+          const py = pad + gy * cell;
+          ctx.save();
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.2;
+          ctx.fillRect(px + 2, py + 2, cell - 4, cell - 4);
+          ctx.globalAlpha = 0.65;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(px + 4, py + 4, cell - 8, cell - 8);
+          ctx.setLineDash([]);
+          ctx.font = "800 " + Math.max(8, Math.round(cell * 0.22)) + "px ui-monospace, monospace";
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.55;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, px + cell / 2, py + cell / 2);
+          ctx.restore();
+        }
+
+        function drawChip(chip, pad, cell) {
+          const cx = pad + (chip.x + 0.5) * cell;
+          const cy = pad + (chip.y + 0.5) * cell;
+          const bob = reducedMotionQuery.matches ? 0 : Math.sin(animClock * 4.2 + chip.id) * (cell * 0.045);
+          const scale = 0.4 + 0.6 * Math.min(1, chip.spawnAnim);
+          const r = cell * 0.29 * scale;
+
+          ctx.save();
+          ctx.translate(cx, cy + bob);
+
+          // Hard offset shadow
+          ctx.save();
+          ctx.translate(Math.max(2, cell * 0.06), Math.max(2, cell * 0.06));
+          ctx.fillStyle = "#07030e";
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Outer yellow diamond
+          ctx.fillStyle = "#ffe600";
+          ctx.strokeStyle = "#07030e";
+          ctx.lineWidth = Math.max(2, cell * 0.065);
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner chip core cutout
+          ctx.fillStyle = "#1b0d36";
+          const ir = r * 0.34;
+          ctx.fillRect(-ir, -ir, ir * 2, ir * 2);
+
+          // Corner spark highlight
+          ctx.fillStyle = "#fff9b0";
+          ctx.fillRect(-r * 0.14, -r * 0.66, r * 0.28, r * 0.22);
+
+          ctx.restore();
+        }
+
+        function drawEchoTrail(echo, pad, cell) {
+          if (echo.trail.length === 0) return;
+          const color = echo.owner === "p1" ? "#00f0ff" : "#ff2a9d";
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(2, cell * 0.09);
+          ctx.lineCap = "square";
+          ctx.lineJoin = "miter";
+          ctx.setLineDash([Math.max(4, cell * 0.14), Math.max(4, cell * 0.14)]);
+          ctx.globalAlpha = echo.alpha * 0.45;
+          ctx.beginPath();
+          for (let i = 0; i < echo.trail.length; i++) {
+            const tx = pad + (echo.trail[i].x + 0.5) * cell;
+            const ty = pad + (echo.trail[i].y + 0.5) * cell;
+            if (i === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          }
+          ctx.lineTo(pad + (echo.x + 0.5) * cell, pad + (echo.y + 0.5) * cell);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawEcho(echo, pad, cell) {
+          const cx = pad + (echo.x + 0.5) * cell;
+          const cy = pad + (echo.y + 0.5) * cell;
+          const isP1 = echo.owner === "p1";
+          const color = isP1 ? "#00f0ff" : "#ff2a9d";
+          const r = cell * 0.34;
+          const dirAngle = (DIRS[echo.dir] && DIRS[echo.dir].angle) || 0;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.globalAlpha = echo.alpha;
+
+          // Subtle flicker so echoes unmistakably read as ghosts
+          if (!reducedMotionQuery.matches && Math.sin(animClock * 12 + echo.roundNum * 3) > 0.72) {
+            ctx.globalAlpha = echo.alpha * 0.82;
+          }
+
+          // Dashed outer frame
+          ctx.strokeStyle = color;
+          ctx.fillStyle = isP1 ? "rgba(0, 240, 255, 0.24)" : "rgba(255, 42, 157, 0.24)";
+          ctx.lineWidth = Math.max(2, cell * 0.06);
+          ctx.setLineDash([Math.max(3, cell * 0.1), Math.max(2, cell * 0.08)]);
+
+          if (isP1) {
+            // Diamond shape for P1 Echo
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r, 0);
+            ctx.lineTo(0, r);
+            ctx.lineTo(-r, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            // Square shape for P2 Echo
+            ctx.fillRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+            ctx.strokeRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+          }
+
+          ctx.setLineDash([]);
+
+          // Tiny directional tip
+          ctx.save();
+          ctx.rotate(dirAngle);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(r * 1.18, 0);
+          ctx.lineTo(r * 0.72, -r * 0.28);
+          ctx.lineTo(r * 0.72, r * 0.28);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Echo label (R1 / R2)
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 " + Math.max(8, Math.round(cell * 0.23)) + "px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("E" + echo.roundNum, 0, 1);
+
+          ctx.restore();
+        }
+
+        function drawPlayer(player, pad, cell) {
+          const cx = pad + (player.rx + 0.5) * cell;
+          const cy = pad + (player.ry + 0.5) * cell;
+          const isP1 = player.id === "p1";
+          const fill = isP1 ? "#00f0ff" : "#ff2a9d";
+          const darkFill = isP1 ? "#005c66" : "#660e3e";
+          const r = cell * 0.37;
+          const dirAngle = (DIRS[player.dir] && DIRS[player.dir].angle) || 0;
+          const stunned = player.stunTimer > 0;
+          const immune = !stunned && player.immuneTimer > 0;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // Immunity shield ring
+          if (immune) {
+            const blink = Math.floor(animClock * 18) % 2 === 0;
+            ctx.save();
+            ctx.strokeStyle = blink ? "#ffffff" : fill;
+            ctx.lineWidth = Math.max(2, cell * 0.065);
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.24, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Hard offset shadow
+          ctx.fillStyle = "#07030e";
+          const sh = Math.max(3, cell * 0.08);
+          if (isP1) {
+            ctx.save();
+            ctx.translate(sh, sh);
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r, 0);
+            ctx.lineTo(0, r);
+            ctx.lineTo(-r, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.fillRect(-r * 0.88 + sh, -r * 0.88 + sh, r * 1.76, r * 1.76);
+          }
+
+          // Body
+          if (immune && Math.floor(animClock * 16) % 2 === 0) {
+            ctx.globalAlpha = 0.72;
+          }
+
+          ctx.fillStyle = stunned ? "#ff4757" : fill;
+          ctx.strokeStyle = "#07030e";
+          ctx.lineWidth = Math.max(2.5, cell * 0.08);
+
+          if (isP1) {
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r, 0);
+            ctx.lineTo(0, r);
+            ctx.lineTo(-r, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.fillRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76);
+            ctx.strokeRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76);
+          }
+
+          ctx.globalAlpha = 1;
+
+          // Directional chevron nose
+          if (!stunned) {
+            ctx.save();
+            ctx.rotate(dirAngle);
+            ctx.fillStyle = "#07030e";
+            ctx.beginPath();
+            ctx.moveTo(r * 1.15, 0);
+            ctx.lineTo(r * 0.65, -r * 0.34);
+            ctx.lineTo(r * 0.65, r * 0.34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#ffe600";
+            ctx.beginPath();
+            ctx.moveTo(r * 0.96, 0);
+            ctx.lineTo(r * 0.72, -r * 0.17);
+            ctx.lineTo(r * 0.72, r * 0.17);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Inner emblem
+          ctx.fillStyle = stunned ? "#07030e" : darkFill;
+          ctx.font = "900 " + Math.max(9, Math.round(cell * 0.25)) + "px 'Arial Black', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(stunned ? "X" : isP1 ? "1" : mode === "bot" ? "B" : "2", 0, 1);
+
+          // Stun countdown arc around stunned player
+          if (stunned) {
+            const frac = Math.max(0, player.stunTimer / STUN_MS);
+            ctx.strokeStyle = "#ffe600";
+            ctx.lineWidth = Math.max(3, cell * 0.08);
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+            ctx.stroke();
+
+            // Clear non-color stun badge above
+            ctx.fillStyle = "#07030e";
+            const bw = cell * 0.96;
+            const bh = cell * 0.34;
+            ctx.fillRect(-bw / 2, -r * 1.75 - bh / 2, bw, bh);
+            ctx.strokeStyle = "#ffe600";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-bw / 2, -r * 1.75 - bh / 2, bw, bh);
+            ctx.fillStyle = "#ffe600";
+            ctx.font = "900 " + Math.max(8, Math.round(cell * 0.2)) + "px ui-monospace, monospace";
+            ctx.fillText("STUN", 0, -r * 1.75 + 1);
+          }
+
+          ctx.restore();
+        }
+
+        // ---- Event Listeners ----
+        const P1_KEYMAP = {
+          KeyW: "up",
+          KeyS: "down",
+          KeyA: "left",
+          KeyD: "right"
+        };
+
+        const P2_KEYMAP = {
+          ArrowUp: "up",
+          ArrowDown: "down",
+          ArrowLeft: "left",
+          ArrowRight: "right"
+        };
+
+        window.addEventListener("keydown", function (e) {
+          // Enter/Space convenience on overlays
+          if (e.code === "Enter" || e.code === "Space") {
+            if (state === "TITLE") {
+              e.preventDefault();
+              beginRoundCountdown();
+              return;
+            }
+            if (state === "ROUND_END") {
+              e.preventDefault();
+              startNextRound();
+              return;
+            }
+            if (state === "GAME_OVER") {
+              e.preventDefault();
+              resetMatch(true);
+              return;
+            }
+          }
+
+          if (P1_KEYMAP[e.code]) {
+            e.preventDefault();
+            if (!e.repeat) pushDir(inputP1, P1_KEYMAP[e.code]);
+            return;
+          }
+
+          if (P2_KEYMAP[e.code]) {
+            e.preventDefault();
+            if (mode === "pvp" && !e.repeat) {
+              pushDir(inputP2, P2_KEYMAP[e.code]);
+            }
+          }
+        });
+
+        window.addEventListener("keyup", function (e) {
+          if (P1_KEYMAP[e.code]) {
+            removeDir(inputP1, P1_KEYMAP[e.code]);
+          }
+          if (P2_KEYMAP[e.code]) {
+            removeDir(inputP2, P2_KEYMAP[e.code]);
+          }
+        });
+
+        window.addEventListener("blur", function () {
+          clearInputs();
+        });
+
+        // Touch D-Pad wiring (works for touch, pen, and mouse!)
+        dpadButtons.forEach(function (btn) {
+          const dir = btn.getAttribute("data-dir");
+
+          const press = function (e) {
+            e.preventDefault();
+            ensureAudio();
+            if (touchHeldDir && touchHeldDir !== dir) {
+              removeDir(inputP1, touchHeldDir);
+            }
+            touchHeldDir = dir;
+            btn.classList.add("pressed");
+            pushDir(inputP1, dir);
+            try {
+              btn.setPointerCapture(e.pointerId);
+            } catch (_err) {}
+          };
+
+          const release = function (e) {
+            if (e) e.preventDefault();
+            btn.classList.remove("pressed");
+            removeDir(inputP1, dir);
+            if (touchHeldDir === dir) touchHeldDir = null;
+          };
+
+          btn.addEventListener("pointerdown", press);
+          btn.addEventListener("pointerup", release);
+          btn.addEventListener("pointercancel", release);
+        });
+
+        // UI Buttons
+        modeBotBtn.addEventListener("click", function () { setMode("bot"); });
+        modePvpBtn.addEventListener("click", function () { setMode("pvp"); });
+        modalBotBtn.addEventListener("click", function () { setMode("bot"); });
+        modalPvpBtn.addEventListener("click", function () { setMode("pvp"); });
+
+        soundBtn.addEventListener("click", function () {
+          soundEnabled = !soundEnabled;
+          soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+          soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+          if (soundEnabled) sfxTick(true);
+        });
+
+        restartTopBtn.addEventListener("click", function () {
+          ensureAudio();
+          resetMatch(true);
+        });
+
+        startMatchBtn.addEventListener("click", function () {
+          ensureAudio();
+          beginRoundCountdown();
+        });
+
+        nextRoundBtn.addEventListener("click", function () {
+          ensureAudio();
+          startNextRound();
+        });
+
+        roundRestartBtn.addEventListener("click", function () {
+          ensureAudio();
+          resetMatch(true);
+        });
+
+        playAgainBtn.addEventListener("click", function () {
+          ensureAudio();
+          resetMatch(true);
+        });
+
+        switchModeBtn.addEventListener("click", function () {
+          ensureAudio();
+          setMode(mode === "bot" ? "pvp" : "bot");
+        });
+
+        window.addEventListener("resize", resizeCanvas);
+
+        // ---- Boot ----
+        resizeCanvas();
+        resetMatch(false);
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Echo Heist",
+  "description": "A cyberpunk neo-brutalist competitive grid heist game where past paths replay as echoes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
